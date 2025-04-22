@@ -1,0 +1,18 @@
+clusterAgent:
+  rbac:
+    create: true
+datadog:
+  collectEvents: true
+  networkMonitoring:
+    enabled: true
+  orchestratorExplorer:
+    enabled: true
+  processAgent:
+    enabled: true
+  dogstatsd:
+    port: 8125
+    useHostPort: true
+    nonLocalTraffic: true
+  logs:
+    enabled: true
+    containerCollectAll: true  
