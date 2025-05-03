@@ -150,7 +150,7 @@ variable "parameter" {
 
 variable "family" {
   type        = string
-  default     = "redis7"
+  default     = "valkey7"
   description = "The family of the ElastiCache parameter group"
 }
 

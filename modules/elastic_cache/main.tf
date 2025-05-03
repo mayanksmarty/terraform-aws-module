@@ -3,7 +3,7 @@ locals {
     var.parameter_group_name != null ? var.parameter_group_name : (
       var.create_parameter_group
       ?
-      "${var.project_name}-${var.environment}-redis-parameter-group" # The name of the new parameter group to be created
+      "${var.project_name}-${var.environment}-valkey-parameter-group" # The name of the new parameter group to be created
       :
       "default.${var.family}" # Default parameter group name created by AWS
     )
@@ -64,7 +64,7 @@ resource "aws_elasticache_replication_group" "this" {
   kms_key_id                  = var.at_rest_encryption_enabled ? var.kms_key_arn : null
 
   dynamic "log_delivery_configuration" {
-    for_each = { for k, v in var.log_delivery_configuration : k => v if var.engine == "redis" }
+    for_each = { for k, v in var.log_delivery_configuration : k => v if var.engine == "valkey" }
 
     content {
       destination      = try(log_delivery_configuration.value.create_cloudwatch_log_group, true) && log_delivery_configuration.value.destination_type == "cloudwatch-logs" ? aws_cloudwatch_log_group.this[log_delivery_configuration.key].name : log_delivery_configuration.value.destination
