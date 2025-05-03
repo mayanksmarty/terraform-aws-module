@@ -83,7 +83,7 @@ variable "allowed_security_groups" {
 variable "engine" {
   description = "Name of the cache engine to be used for this cache cluster. Valid values are `memcached` or `redis`"
   type        = string
-  default     = "redis"
+  default     = "valkey"
 }
 
 ################################################################################
