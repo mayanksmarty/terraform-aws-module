@@ -418,7 +418,7 @@ variable "snapshot_window" {
 variable "transit_encryption_enabled" {
   description = "Enable encryption in-transit. Supported only with Memcached versions `1.6.12` and later, running in a VPC"
   type        = bool
-  default     = true
+  default     = false
 }
 
 variable "transit_encryption_mode" {
