@@ -110,11 +110,13 @@ variable "properties" {
   default = {
     "log.cleanup.policy"               = "delete"
     "auto.create.topics.enable"        = "false"
-    "default.replication.factor"       = "3"
+    "default.replication.factor"       = "1"
     "log.retention.hours"              = "168"
     "log.retention.bytes"              = "1073741824"
     "log.segment.bytes"                = "1073741824"
     "message.max.bytes"                = "1000000000"
+    "min.insync.replicas"              = "1"
+    
   }
   description = <<EOT
 Contents of the server.properties file. 
