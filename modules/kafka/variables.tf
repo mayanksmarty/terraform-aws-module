@@ -109,7 +109,7 @@ variable "properties" {
   type = map(string)
   default = {
     "log.cleanup.policy"               = "delete"
-    "auto.create.topics.enable"        = "false"
+    "auto.create.topics.enable"        = "true"
     "default.replication.factor"       = "1"
     "log.retention.hours"              = "168"
     "log.retention.bytes"              = "1073741824"
