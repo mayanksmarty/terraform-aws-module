@@ -1,10 +1,22 @@
 clusterAgent:
+  admissionController:
+    enabled: true
+    configMode: service
+  enabled: true
+  metricsProvider:
+    enabled: true
   rbac:
     create: true
 datadog:
+  apm:
+    portEnabled: true
+    socketEnabled: true
+  instrumentation:
+    enabled: true
   collectEvents: true
   networkMonitoring:
     enabled: true
+  collectEvents: true
   orchestratorExplorer:
     enabled: true
   processAgent:
@@ -16,3 +28,11 @@ datadog:
   logs:
     enabled: true
     containerCollectAll: true  
+  otlp:
+    logs:
+      enabled: true
+    receiver:
+      protocols:
+        http:
+          endpoint: 0.0.0.0:4318
+          enabled: true  
