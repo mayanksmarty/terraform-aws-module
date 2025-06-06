@@ -85,3 +85,24 @@ dynamic "remote_access" {
     { Name = "${var.cluster_name}-ng1"  }  # Node group name tag
   )
 }
+
+
+locals {
+  asg_name = aws_eks_node_group.ng1.resources[0].autoscaling_groups[0].name
+}
+
+resource "null_resource" "add_custom_tags_to_asg" {
+  triggers = {
+    node_group = aws_eks_node_group.ng1.id
+    asg_name   = local.asg_name
+  }
+
+  provisioner "local-exec" {
+    command = <<EOF
+aws autoscaling create-or-update-tags \
+  --tags ResourceId=${local.asg_name},ResourceType=auto-scaling-group,Key=name,Value=${local.asg_name},PropagateAtLaunch=true
+EOF
+  }
+
+  depends_on = [aws_eks_node_group.ng1]
+}
