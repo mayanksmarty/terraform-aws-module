@@ -106,3 +106,4 @@ EOF
 
   depends_on = [aws_eks_node_group.ng1]
 }
+
