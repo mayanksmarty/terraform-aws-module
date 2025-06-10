@@ -100,7 +100,9 @@ resource "null_resource" "add_custom_tags_to_asg" {
   provisioner "local-exec" {
     command = <<EOF
 aws autoscaling create-or-update-tags \
-  --tags ResourceId=${local.asg_name},ResourceType=auto-scaling-group,Key=Name,Value=${local.asg_name},PropagateAtLaunch=true
+  --tags ResourceId=${local.asg_name},ResourceType=auto-scaling-group,Key=Name,Value=${local.asg_name},PropagateAtLaunch=true && \
+aws autoscaling start-instance-refresh \
+  --auto-scaling-group-name ${local.asg_name}
 EOF
   }
 
