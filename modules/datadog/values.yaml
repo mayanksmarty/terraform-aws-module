@@ -8,6 +8,7 @@ clusterAgent:
   rbac:
     create: true
 datadog:
+  containerExclude: "kube_namespace:kube-system kube_namespace:logging kube_namespace:datadog"
   apm:
     portEnabled: true
     socketEnabled: true
