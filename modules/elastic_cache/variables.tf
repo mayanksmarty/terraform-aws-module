@@ -173,7 +173,7 @@ variable "auth_token" {
 variable "auth_token_update_strategy" {
   description = "Strategy to use when updating the `auth_token`. Valid values are `SET`, `ROTATE`, and `DELETE`. Defaults to `ROTATE`"
   type        = string
-  default     = "null"
+  default     = null
 }
 
 variable "at_rest_encryption_enabled" {
