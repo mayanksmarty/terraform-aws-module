@@ -5,13 +5,17 @@ resource "helm_release" "metrics_server" {
   create_namespace = true
   namespace        = var.metrics_server_namespace
 
-    set = [
-    {
-    for_each = var.metrics_server_settings
-    content = {
-      name  = set.key
-      value = set.value
-    }
-  }
-  ]
-}
+  #   set = [
+  #   {
+  #   for_each = var.metrics_server_settings
+  #   content = {
+  #     name  = set.key
+  #     value = set.value
+  #   }
+  # }
+  # ]
+
+   set = [for k, v in  var.metrics_server_settings : {
+    name = k
+    value = v
+  }]
