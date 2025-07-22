@@ -5,7 +5,7 @@ resource "helm_release" "metrics_server" {
   create_namespace = true
   namespace        = var.metrics_server_namespace
 
-  dynamic "set" {
+  dynamic "set" = {
     for_each = var.metrics_server_settings
     content {
       name  = set.key
