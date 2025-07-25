@@ -37,6 +37,13 @@ resource "aws_db_parameter_group" "this" {
     create_before_destroy = true
   }
 }
+ 
+resource random_password "db_password" {
+  for_each = var.rds_instances
+  length   = 16
+  special  = true
+  override_special = "_%@$" # Exclude problematic characters
+}
 
 resource "aws_db_instance" "rds_postgres" {
   for_each              = var.rds_instances
@@ -48,7 +55,7 @@ resource "aws_db_instance" "rds_postgres" {
   storage_encrypted     = var.storage_encrypted
   db_name               = replace("${var.environment}-${var.project_name}-${each.value.identifier}", "-", "_")
   username              = each.value.username
-  password              = each.value.password
+  password              = random_password.db_password[each.key].result
   port                  = var.database_port
   engine                = each.value.engine
   engine_version        = each.value.engine_version
