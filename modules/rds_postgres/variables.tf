@@ -53,7 +53,6 @@ variable "rds_instances" {
     engine            = string
     engine_version    = string
     username          = string
-    password          = string
   }))
 }
 
