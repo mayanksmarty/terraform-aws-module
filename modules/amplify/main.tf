@@ -213,7 +213,7 @@ output "domain_routing_records" {
     for domain_key, domain in aws_amplify_domain_association.default : [
       for subdomain in domain.sub_domain : {
         domain = domain.domain_name
-        name = subdomain.branch_name
+        name = element(split(".", domain.domain_name), 0) 
         type = "CNAME"
         value = trim(split("CNAME", subdomain.dns_record)[1]," ")
         branch = subdomain.branch_name
