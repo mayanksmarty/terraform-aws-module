@@ -1,6 +1,6 @@
 locals {
   create_security_group = var.create && var.create_security_group
-  security_group_name   = try(coalesce(var.security_group_name, "${var.project_name}-${var.environment}-redis-sg"), "")
+  security_group_name   = try(coalesce(var.security_group_name, "${var.name}-redis-sg"), "")
   tags = merge(var.tags, { Terraform  = "true",
     environment           = var.environment,
     project_name         = var.project_name })
@@ -72,7 +72,7 @@ resource "aws_security_group_rule" "other_sg_ingress" {
 ################################################################################
 
 locals {
-  inter_subnet_group_name = try(coalesce(var.subnet_group_name, "${var.project_name}-${var.environment}-redis-subnet-group"), "")
+  inter_subnet_group_name = try(coalesce(var.subnet_group_name, "${var.name}-redis-subnet-group"), "")
   subnet_group_name       = var.create && var.create_subnet_group ? aws_elasticache_subnet_group.this[0].name : var.subnet_group_name
 }
 

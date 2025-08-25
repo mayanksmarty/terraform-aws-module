@@ -20,6 +20,12 @@ variable "environment" {
    type = string 
 }
 
+variable "name" {
+  description = "Name to be used on all the resource with project name and enviornment"
+  type        = string
+  default     = ""
+}
+
 
 ################################################################################
 # Security Group
