@@ -1,6 +1,6 @@
 resource "aws_security_group" "this" {
 
-  name        = "${var.environment}-${var.project_name}-rds-sg"
+  name        = "${var.name}-rds-sg"
   description = "Allow inbound traffic from the security groups"
   vpc_id      = var.vpc_id
   tags        = var.tags
@@ -51,7 +51,7 @@ resource "aws_db_subnet_group" "this" {
   tags = merge(
     var.tags,
     {
-      "Name" = var.project_name
+      "Name" = var.name
     },
   )
 }

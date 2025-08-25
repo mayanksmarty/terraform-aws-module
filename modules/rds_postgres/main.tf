@@ -1,8 +1,8 @@
 locals {
-  name                       = var.use_name_prefix ? null : "${var.project_name}-${var.environment}"
-  name_prefix                = var.use_name_prefix ? "${var.project_name}-${var.environment}" : null
-  subnet_group_description   = coalesce(var.description, format("%s subnet group", var.project_name))
-  parmater_group_description = coalesce(var.description, format("%s parameter group", var.project_name))
+  name                       = var.use_name_prefix ? null : "${var.name}"
+  name_prefix                = var.use_name_prefix ? "${var.name}" : null
+  subnet_group_description   = coalesce(var.description, format("%s subnet group", var.name))
+  parmater_group_description = coalesce(var.description, format("%s parameter group", var.name))
   availability_zone          = var.multi_az ? null : var.availability_zone
 }
 
@@ -10,8 +10,8 @@ locals {
 resource "aws_db_parameter_group" "this" {
   for_each = var.rds_instances
 
-  name        = "${var.environment}-${var.project_name}-custom-${each.value.identifier}" # Custom naming
-  description = "${each.value.identifier}-${var.project_name}-${var.environment} parameter group"           # Description based on identifier
+  name        = "${var.name}-custom-${each.value.identifier}" # Custom naming
+  description = "${each.value.identifier}-${var.name} parameter group"           # Description based on identifier
   family      = var.family
 
   dynamic "parameter" {
@@ -29,7 +29,7 @@ resource "aws_db_parameter_group" "this" {
   tags = merge(
     var.tags,
     {
-      "Name" = "${var.environment}-${var.project_name}-custom-${each.value.identifier}" # Custom naming in tags
+      "Name" = "${var.name}-custom-${each.value.identifier}" # Custom naming in tags
     },
   )
 
@@ -47,8 +47,8 @@ resource random_password "db_password" {
 
 resource "aws_db_instance" "rds_postgres" {
   for_each              = var.rds_instances
-  identifier            = var.use_identifier_prefix ? null : "${var.environment}-${var.project_name}-${each.value.identifier}"
-  identifier_prefix     = var.use_identifier_prefix ? "${var.environment}-${var.project_name}-${each.value.identifier}" : null
+  identifier            = var.use_identifier_prefix ? null : "${var.name}-${each.value.identifier}"
+  identifier_prefix     = var.use_identifier_prefix ? "${var.name}-${each.value.identifier}" : null
   allocated_storage     = each.value.allocated_storage
   max_allocated_storage = var.max_allocated_storage
   storage_type          = var.storage_type

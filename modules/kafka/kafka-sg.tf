@@ -1,12 +1,12 @@
 resource "aws_security_group" "this" {
 
-  name        = "${var.environment}-${var.project_name}-kafka-sg"
+  name        = "${var.name}-kafka-sg"
   description = "Allow inbound traffic from the security groups"
   vpc_id      = var.vpc_id
   tags = merge(
     var.tags,
     {
-      "Name" = "${var.environment}-${var.project_name}-msk-security-group" # Custom naming in tags
+      "Name" = "${var.name}-msk-security-group" # Custom naming in tags
     },
   )
 }

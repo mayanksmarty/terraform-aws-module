@@ -80,7 +80,7 @@ resource "aws_msk_configuration" "config" {
   count = local.enabled ? 1 : 0
 
   kafka_versions = [var.kafka_version]
-  name           = join("-", ["${var.environment}-${var.project_name}", replace(var.kafka_version, ".", "-")])
+  name           = join("-", ["${var.name}", replace(var.kafka_version, ".", "-")])
   description    = "Configuration for Amazon Managed Streaming for Kafka"
 
   server_properties = join("\n", [for k in keys(var.properties) : format("%s = %s", k, var.properties[k])])
@@ -96,7 +96,7 @@ resource "aws_msk_cluster" "default" {
   #bridgecrew:skip=BC_AWS_GENERAL_32:Skipping `MSK cluster encryption at rest and in transit is not enabled` check since it can be enabled with encryption_in_cluster = true
   count = local.enabled ? 1 : 0
 
-  cluster_name           = "${var.environment}-${var.project_name}-kafka"
+  cluster_name           = "${var.name}-kafka"
   kafka_version          = var.kafka_version
   number_of_broker_nodes = var.broker_per_zone * length(var.subnet_ids)
   enhanced_monitoring    = var.enhanced_monitoring
@@ -229,7 +229,7 @@ resource "aws_appautoscaling_policy" "default" {
 resource "aws_cloudwatch_log_group" "this" {
   count =  var.create_cloudwatch_log_group ? 1 : 0
 
-  name              = coalesce(var.cloudwatch_log_group_name, "/aws/msk/${var.environment}-${var.project_name}")
+  name              = coalesce(var.cloudwatch_log_group_name, "/aws/msk/${var.name}")
   retention_in_days = var.cloudwatch_log_group_retention_in_days
   kms_key_id        = var.cloudwatch_log_group_kms_key_id
   log_group_class   = var.cloudwatch_log_group_class

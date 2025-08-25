@@ -9,6 +9,12 @@ variable "environment" {
   type        = string
 }
 
+variable "name" {
+  description = "Name to be used on all the resource with project name and enviornment"
+  type        = string
+  default     = ""
+}
+
 variable "project_name" {
   description = "project name to be used"
   type        = string

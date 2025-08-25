@@ -8,6 +8,12 @@ variable "environment" {
   type        = string
 }
 
+variable "name" {
+  description = "Name to be used on all the resource with project name and enviornment"
+  type        = string
+  default     = ""
+}
+
 variable "tags" {
   type        = map(string)
   description = "A map of tags to add to all resources. Replaces `additional_tags`."
