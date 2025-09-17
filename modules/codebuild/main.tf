@@ -163,6 +163,7 @@ resource "aws_iam_role_policy" "codebuild_policy" {
                 Effect   = "Allow"
                 Resource = [
                     "arn:aws:secretsmanager:*:*:secret:devops*",
+                    "arn:aws:secretsmanager:*:*:secret:terraform-user*",
                 ]
             },
         ]
