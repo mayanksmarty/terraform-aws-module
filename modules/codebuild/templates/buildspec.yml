@@ -1,0 +1,71 @@
+version: 0.2
+env:
+  variables:
+    REPOSITORY_URI: "${repository_uri}"
+    ENV: "${environment}"
+    PROJECT: "${project_name}"
+    APPLICATION: "${application_name}"
+    CLUSTER: "${cluster_name}"
+    DEPLOYMENT_NAME: "${deployment_name}"
+    NAMESPACE: "${namespace}"
+  secrets-manager:
+    ACCESS_KEY_ID: devops:ACCESS_KEY_ID
+    SECRET_ACCESS_KEY: devops:SECRET_ACCESS_KEY
+phases:
+  pre_build:
+    commands:
+      - echo Logging in to Amazon ECR...
+      - export ACCESS_KEY_ID=$ACCESS_KEY_ID
+      - export SECRET_ACCESS_KEY=$SECRET_ACCESS_KEY
+      - export AWS_DEFAULT_REGION=us-east-1
+      - aws --version
+      - aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 282194132368.dkr.ecr.us-east-1.amazonaws.com
+      - COMMIT_HASH=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c 1-7)
+  build:
+    commands:
+      - echo Build started on `date`
+      - echo Building the Docker image…
+      - docker build -t $REPOSITORY_URI:$ENV-$APPLICATION-$COMMIT_HASH .
+  post_build:
+    commands:
+      - echo Build completed on `date`
+      - echo Pushing the Docker images...
+      - docker push $REPOSITORY_URI:$ENV-$APPLICATION-$COMMIT_HASH
+      - echo Writing image definitions file...
+      - printf '[{"name":"${deployment_name}","imageUri":"%s"}]' $REPOSITORY_URI:$ENV-$APPLICATION-$COMMIT_HASH > imagedefinitions.json
+      - echo Pushing the Docker completed on `date`
+      - echo Deploying images...
+      - echo kubernetes deployment.....
+      - aws configure set aws_access_key_id "$ACCESS_KEY_ID" && aws configure set aws_secret_access_key "$SECRET_ACCESS_KEY" && aws configure set region "us-east-1"
+      - aws eks update-kubeconfig --region us-east-1 --name $CLUSTER
+      - kubectl get node
+      # Set environment variables for deployment.yaml substitution
+      - export IMAGE_URI=$REPOSITORY_URI:$ENV-$APPLICATION-$COMMIT_HASH
+      - export NAMESPACE=${namespace}
+      - export DEPLOYMENT_NAME=${deployment_name}
+      - export APPLICATION_NAME=${application_name}
+      - export ENVIRONMENT=$ENV
+      - export PROJECT_NAME=${project_name}
+      - export DOMAIN_NAME="phynd.games"
+      # Check if deployment exists
+      - echo "Checking if deployment exists..."
+      - |
+        if kubectl get deployment ${deployment_name} -n ${namespace} >/dev/null 2>&1; then
+          echo "Deployment exists. Updating image only..."
+          kubectl set image deployment/${deployment_name} ${application_name}=$IMAGE_URI -n ${namespace}
+          kubectl rollout status deployment/${deployment_name} -n ${namespace}
+        else
+          echo "Deployment does not exist. Creating new deployment..."
+          # Substitute environment variables in deployment.yaml and apply
+          echo "Substituting variables in deployment.yaml"
+          envsubst < deployment.yaml > deployment-final.yaml
+          echo "Generated deployment-final.yaml:"
+          cat deployment-final.yaml
+          # Apply Kubernetes resources using kubectl apply
+          echo "Applying Kubernetes resources..."
+          kubectl apply -f deployment-final.yaml
+          kubectl rollout status deployment/${deployment_name} -n ${namespace}
+        fi
+      - echo "Deployment completed successfully!"
+artifacts:
+  files: imagedefinitions.json

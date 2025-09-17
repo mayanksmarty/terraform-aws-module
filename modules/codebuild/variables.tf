@@ -1,0 +1,30 @@
+variable "applications" {
+  description = "Map of applications with their configurations"
+  type = map(object({
+    repository_uri   = string
+    deployment_name  = string
+    namespace        = string
+    repository_id   = string 
+  }))
+}
+
+variable "project_name" {
+  description = "Project name"
+  type        = string
+}
+
+variable "environment" {
+  description = "Environment name"
+  type        = string
+}
+
+variable "cluster_name" {
+  description = "EKS cluster name"
+  type        = string
+}
+
+variable "source_repo_branch" {
+  description = "Source repository branch"
+  type        = string
+  default     = "friday"
+}
