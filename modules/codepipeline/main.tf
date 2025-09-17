@@ -1,7 +1,7 @@
 resource "aws_codepipeline" "pipeline" {
   for_each = var.applications
   
-  name     = "${var.environment}-${var.project_name}-${each.key}-${var.source_repo_branch}-pipeline"
+  name     = "${var.environment}-${each.key}-${var.source_repo_branch}-pipeline"
   role_arn = aws_iam_role.codepipeline.arn
   pipeline_type  = "V2"
   
@@ -42,7 +42,7 @@ resource "aws_codepipeline" "pipeline" {
       version          = "1"
 
       configuration = {
-        ProjectName = "${var.environment}-${var.project_name}-${each.key}-build-${var.source_repo_branch}"
+        ProjectName = "${var.project_name}-${each.key}-code-build"
       }
     }
   }

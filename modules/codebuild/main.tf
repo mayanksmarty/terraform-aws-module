@@ -1,11 +1,11 @@
 resource "aws_codebuild_project" "CodeBuild_Project" {
     for_each = var.applications
     
-    name = "${var.environment}-${var.project_name}-${each.key}-build-${var.source_repo_branch}"
+    name = "${var.project_name}-${each.key}-code-build"
     service_role = aws_iam_role.codebuildrole[each.key].arn
 
     artifacts {
-        name                   = "${var.project_name}-${each.key}-build"
+        name                   = "${var.project_name}-${each.key}"
         override_artifact_name = false
         packaging              = "NONE"
         type                   = "CODEPIPELINE"
@@ -57,7 +57,7 @@ resource "aws_codebuild_project" "CodeBuild_Project" {
 resource "aws_iam_role" "codebuildrole" {
     for_each = var.applications
     
-    name = "${var.source_repo_branch}-codebuildrole-${var.project_name}-${each.key}"
+    name = "${var.project_name}-${each.key}-cloudbuild-role"
     assume_role_policy    = jsonencode(
         {
             Statement = [
@@ -83,7 +83,7 @@ resource "aws_iam_role" "codebuildrole" {
 resource "aws_iam_role_policy" "codebuild_policy" {
     for_each = var.applications
     
-    name = "${var.source_repo_branch}-servierole-${var.project_name}-${each.key}"
+    name = "${var.project_name}-${each.key}-service-policy"
     role = aws_iam_role.codebuildrole[each.key].id
     
     policy = jsonencode({

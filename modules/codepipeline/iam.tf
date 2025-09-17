@@ -25,7 +25,7 @@ data "aws_iam_policy_document" "cp_assume_role_policy" {
 
 
 resource "aws_iam_role_policy" "codepipelinerole_policy" {
-  name = "CodepipelineRole-Policy"
+  name = "${var.project_name}-role-policy"
   role = aws_iam_role.codepipeline.id
 
   policy = <<EOF
