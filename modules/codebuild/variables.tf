@@ -28,3 +28,8 @@ variable "source_repo_branch" {
   type        = string
   default     = "friday"
 }
+
+variable "s3_bucket_name" {
+  description = "S3 bucket name for CodePipeline artifacts"
+  type        = string
+}

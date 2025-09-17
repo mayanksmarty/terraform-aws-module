@@ -83,7 +83,7 @@ resource "aws_iam_role" "codebuildrole" {
 resource "aws_iam_role_policy" "codebuild_policy" {
     for_each = var.applications
     
-    name = "${var.environment}-codebuild-servie-role-${var.project_name}-${each.key}-${var.source_repo_branch}"
+    name = "${var.source_repo_branch}-servierole-${var.project_name}-${each.key}"
     role = aws_iam_role.codebuildrole[each.key].id
     
     policy = jsonencode({
@@ -109,7 +109,8 @@ resource "aws_iam_role_policy" "codebuild_policy" {
                 ]
                 Effect   = "Allow"
                 Resource = [
-                    "arn:aws:s3:::codepipeline-us-east-1-*",
+                    "arn:aws:s3:::${var.s3_bucket_name}",
+                    "arn:aws:s3:::${var.s3_bucket_name}/*",
                 ]
             },
             {
