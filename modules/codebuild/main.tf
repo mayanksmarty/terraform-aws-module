@@ -57,7 +57,7 @@ resource "aws_codebuild_project" "CodeBuild_Project" {
 resource "aws_iam_role" "codebuildrole" {
     for_each = var.applications
     
-    name = "${var.environment}-codebuild-servie-role-${var.project_name}-${each.key}-${var.source_repo_branch}"
+    name = "${var.source_repo_branch}-codebuildrole-${var.project_name}-${each.key}"
     assume_role_policy    = jsonencode(
         {
             Statement = [
