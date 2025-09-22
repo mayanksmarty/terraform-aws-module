@@ -29,7 +29,7 @@ resource "aws_secretsmanager_secret_version" "service_credentials" {
       APP_DATABASE__PASSWORD = each.value.database_config.password
       APP_DATABASE__NAME     = each.value.database_config.db_name
       APP_DATABASE__PORT     = tostring(each.value.database_config.port)
-      APP_DATABASE__HOST     = each.value.database_config.endpoint
+      APP_DATABASE__HOST     = split(":", each.value.database_config.endpoint)[0]
     } : {},
     
     # Redis configuration (only if provided)
@@ -39,7 +39,7 @@ resource "aws_secretsmanager_secret_version" "service_credentials" {
     
     # Kafka configuration (only if provided)
     each.value.kafka_config != null ? {
-      APP_KAFKA__BROKER_URL = each.value.kafka_config.broker_url
+      APP_KAFKA__BROKER_URL = split(",", each.value.kafka_config.broker_url)[0]
     } : {},
     
     # Additional environment variables (only if provided)
