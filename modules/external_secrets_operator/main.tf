@@ -89,30 +89,30 @@ resource "kubernetes_service_account" "external_secrets_operator" {
 }
 
 # ClusterSecretStore for AWS Secrets Manager (accessible from all namespaces)
-resource "kubernetes_manifest" "cluster_secret_store" {
-  manifest = {
-    "apiVersion" = "external-secrets.io/v1alpha1"
-    "kind"       = "ClusterSecretStore"
-    "metadata" = {
-      "name" = "${var.project_name}-${var.environment}-secret-store"
+resource "kubectl_manifest" "cluster_secret_store" {
+  yaml_body = yamlencode({
+    apiVersion = "external-secrets.io/v1alpha1"
+    kind       = "ClusterSecretStore"
+    metadata = {
+      name = "${var.project_name}-${var.environment}-secret-store"
     }
-    "spec" = {
-      "provider" = {
-        "aws" = {
-          "service" = "SecretsManager"
-          "region"  = var.aws_region
-          "auth" = {
-            "jwt" = {
-              "serviceAccountRef" = {
-                "name"      = kubernetes_service_account.external_secrets_operator.metadata[0].name
-                "namespace" = kubernetes_namespace.eso.metadata[0].name
+    spec = {
+      provider = {
+        aws = {
+          service = "SecretsManager"
+          region  = var.aws_region
+          auth = {
+            jwt = {
+              serviceAccountRef = {
+                name      = kubernetes_service_account.external_secrets_operator.metadata[0].name
+                namespace = kubernetes_namespace.eso.metadata[0].name
               }
             }
           }
         }
       }
     }
-  }
+  })
 
   depends_on = [
     helm_release.external_secrets
