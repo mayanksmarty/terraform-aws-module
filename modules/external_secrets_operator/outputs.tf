@@ -17,7 +17,7 @@ output "eso_iam_role_arn" {
   value       = aws_iam_role.eso.arn
 }
 
-output "cluster_secret_store_name" {
-  description = "ClusterSecretStore name"
-  value       = kubectl_manifest.cluster_secret_store.manifest.metadata.name
-}
+# output "cluster_secret_store_name" {
+#   description = "ClusterSecretStore name"
+#   value       = kubectl_manifest.cluster_secret_store.manifest.metadata.name
+# }
