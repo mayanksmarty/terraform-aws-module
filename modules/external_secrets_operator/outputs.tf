@@ -19,5 +19,5 @@ output "eso_iam_role_arn" {
 
 output "cluster_secret_store_name" {
   description = "ClusterSecretStore name"
-  value       = kubernetes_manifest.cluster_secret_store.manifest.metadata.name
+  value       = kubectl_manifest.cluster_secret_store.manifest.metadata.name
 }
