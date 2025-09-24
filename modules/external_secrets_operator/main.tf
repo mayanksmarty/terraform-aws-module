@@ -8,7 +8,6 @@ resource "kubernetes_namespace" "eso" {
     name = "external-secrets"
     labels = {
       name        = "external-secrets"
-      environment = var.environment
       project     = var.project_name
     }
   }
@@ -56,13 +55,13 @@ data "aws_iam_policy_document" "eso_assume_role" {
 
 # IAM role for ESO
 resource "aws_iam_role" "eso" {
-  name               = "${var.project_name}-${var.environment}-eks-external-secrets-operator"
+  name               = "${var.project_name}-eks-external-secrets-operator"
   assume_role_policy = data.aws_iam_policy_document.eso_assume_role.json
 
   tags = merge(
     var.tags,
     {
-      Name = "${var.project_name}-${var.environment}-eks-external-secrets-operator"
+      Name = "${var.project_name}-eks-external-secrets-operator"
     }
   )
 }
@@ -94,7 +93,7 @@ resource "kubectl_manifest" "cluster_secret_store" {
     apiVersion = "external-secrets.io/v1"
     kind       = "ClusterSecretStore"
     metadata = {
-      name = "${var.project_name}-${var.environment}-secret-store"
+      name = "${var.project_name}-secret-store"
     }
     spec = {
       provider = {

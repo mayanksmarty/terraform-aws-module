@@ -1,3 +1,4 @@
+---
 # Namespace
 apiVersion: v1
 kind: Namespace
@@ -9,7 +10,7 @@ metadata:
     project: ${PROJECT_NAME}
 
 ---
-# ExternalSecret to sync from AWS Secrets Manager
+# ExternalSecret
 apiVersion: external-secrets.io/v1beta1
 kind: ExternalSecret
 metadata:
@@ -20,46 +21,19 @@ metadata:
     environment: ${ENVIRONMENT}
     project: ${PROJECT_NAME}
 spec:
-  refreshInterval: 1h
+  refreshInterval: 1m
   secretStoreRef:
-    name: ${PROJECT_NAME}-${ENVIRONMENT}-secret-store
+    name: ${PROJECT_NAME}-secret-store
     kind: ClusterSecretStore
   target:
     name: ${APPLICATION_NAME}-secrets
     creationPolicy: Owner
-    type: Opaque
-  data:
-  - secretKey: APP_DATABASE__HOST
-    remoteRef:
-      key: ${ENVIRONMENT}/${APPLICATION_NAME}
-      property: APP_DATABASE__HOST
-  - secretKey: APP_DATABASE__PORT
-    remoteRef:
-      key: ${ENVIRONMENT}/${APPLICATION_NAME}
-      property: APP_DATABASE__PORT
-  - secretKey: APP_DATABASE__USER
-    remoteRef:
-      key: ${ENVIRONMENT}/${APPLICATION_NAME}
-      property: APP_DATABASE__USER
-  - secretKey: APP_DATABASE__PASSWORD
-    remoteRef:
-      key: ${ENVIRONMENT}/${APPLICATION_NAME}
-      property: APP_DATABASE__PASSWORD
-  - secretKey: APP_DATABASE__NAME
-    remoteRef:
-      key: ${ENVIRONMENT}/${APPLICATION_NAME}
-      property: APP_DATABASE__NAME
-  - secretKey: APP_KAFKA__BROKER_URL
-    remoteRef:
-      key: ${ENVIRONMENT}/${APPLICATION_NAME}
-      property: APP_KAFKA__BROKER_URL
-  - secretKey: APP_REDIS_DATABASE_URL
-    remoteRef:
-      key: ${ENVIRONMENT}/${APPLICATION_NAME}
-      property: APP_REDIS_DATABASE_URL
+  dataFrom:
+    - extract:
+        key: ${ENVIRONMENT}/xstrela-${APPLICATION_NAME}-api
 
 ---
-# Deployment with ESO secrets
+# Deployment
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -70,7 +44,7 @@ metadata:
     environment: ${ENVIRONMENT}
     project: ${PROJECT_NAME}
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: ${APPLICATION_NAME}
@@ -88,12 +62,9 @@ spec:
         - containerPort: 8080
           name: http
         env:
-        - name: ENVIRONMENT
-          value: "${ENVIRONMENT}"
         - name: APPLICATION_NAME
           value: "${APPLICATION_NAME}"
-        # All environment variables from the ESO-managed secret
-        envFrom:
+        envFrom:  # :white_check_mark: Correct - envFrom is at container level, same as env
         - secretRef:
             name: ${APPLICATION_NAME}-secrets
         resources:
@@ -103,18 +74,6 @@ spec:
           limits:
             memory: "512Mi"
             cpu: "500m"
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: 8080
-          initialDelaySeconds: 30
-          periodSeconds: 10
-        readinessProbe:
-          httpGet:
-            path: /ready
-            port: 8080
-          initialDelaySeconds: 5
-          periodSeconds: 5
 
 ---
 # Service
@@ -180,7 +139,7 @@ spec:
     apiVersion: apps/v1
     kind: Deployment
     name: ${DEPLOYMENT_NAME}
-  minReplicas: 2
+  minReplicas: 1
   maxReplicas: 10
   metrics:
   - type: Resource
