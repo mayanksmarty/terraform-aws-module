@@ -91,7 +91,7 @@ resource "kubernetes_service_account" "external_secrets_operator" {
 # ClusterSecretStore for AWS Secrets Manager (accessible from all namespaces)
 resource "kubectl_manifest" "cluster_secret_store" {
   yaml_body = yamlencode({
-    apiVersion = "external-secrets.io/v1alpha1"
+    apiVersion = "external-secrets.io/v1beta1"
     kind       = "ClusterSecretStore"
     metadata = {
       name = "${var.project_name}-${var.environment}-secret-store"
