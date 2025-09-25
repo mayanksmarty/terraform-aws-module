@@ -48,3 +48,9 @@ variable "domain_filters" {
   type        = list(string)
   default     = ["phynd.games"]
 }
+
+variable "version" {
+  description = "Version of the Helm chart"
+  type        = string
+  default     = "1.19.0"
+}

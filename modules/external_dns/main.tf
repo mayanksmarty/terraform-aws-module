@@ -8,6 +8,7 @@ resource "helm_release" "external_dns" {
   chart            = var.helm_chart_release_name
   namespace        = var.namespace
   create_namespace = var.create_namespace
+  version = var.version
 
   values = [templatefile("${path.module}/values.yaml", {
     cloudflare_api_token = var.cloudflare_api_token
