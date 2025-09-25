@@ -1,0 +1,17 @@
+# External DNS Values Template
+provider: 
+  name: cloudflare
+
+env:
+  - name: CF_API_TOKEN
+    value: "${cloudflare_api_token}"
+
+policy: sync
+
+txtOwnerId: "${cluster_name}"
+
+domainFilters:
+  - "${domain_filters}"
+
+sources:
+  - ingress
