@@ -49,7 +49,7 @@ variable "domain_filters" {
   default     = ["phynd.games"]
 }
 
-variable "version" {
+variable "versions" {
   description = "Version of the Helm chart"
   type        = string
   default     = "1.19.0"
