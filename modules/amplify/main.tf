@@ -70,7 +70,10 @@ resource "aws_amplify_app" "default" {
   enable_branch_auto_deletion   = var.enable_branch_auto_deletion
   enable_basic_auth             = var.enable_basic_auth
   enable_branch_auto_build      = var.enable_branch_auto_build
-  environment_variables         = var.environment_variables
+  environment_variables         = var.environment_variables != null ? {
+    for k, v in var.environment_variables : k => v
+    if k != null && k != "" && v != null && v != ""
+  } : {}
   custom_headers                = var.custom_headers
 
   #iam_service_role_arn = local.iam_service_role_arn
@@ -117,7 +120,10 @@ resource "aws_amplify_branch" "default" {
   enable_performance_mode = lookup(each.value, "enable_performance_mode", null)
   framework               = lookup(each.value, "framework", null)
   stage                   = lookup(each.value, "stage", null)
-  environment_variables   = lookup(each.value, "environment_variables", null)
+  environment_variables   = lookup(each.value, "environment_variables", null) != null ? {
+    for k, v in lookup(each.value, "environment_variables", {}) : k => v
+    if k != null && k != "" && v != null && v != ""
+  } : null
   
   # Use environment variables from .env file
   # environment_variables   = lookup(local.branch_env_vars, each.key, {})
