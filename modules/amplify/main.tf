@@ -224,10 +224,10 @@ output "domain_routing_records" {
 
 output "amplify_app_id" {
   description = "The ID of the Amplify app"
-  value       = aws_amplify_app.default.id
+  value       = local.enabled ? aws_amplify_app.default[0].id : null
 }
 
 output "amplify_app_arn" {
   description = "The ARN of the Amplify app"
-  value       = aws_amplify_app.default.arn
+  value       = local.enabled ? aws_amplify_app.default[0].arn : null
 }
