@@ -13,6 +13,6 @@ resource "helm_release" "external_dns" {
   values = [templatefile("${path.module}/values.yaml", {
     cloudflare_api_token = var.cloudflare_api_token
     cluster_name         = var.cluster_name
-    domain_filters       = var.domain_filters
+    domain_filters       = join(",", var.domain_filters)  
   })]
 }
