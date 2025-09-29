@@ -33,3 +33,19 @@ variable "s3_bucket_name" {
   description = "S3 bucket name for CodePipeline artifacts"
   type        = string
 }
+
+variable "vpc_id" {
+  description = "VPC ID for CodeBuild project"
+  type        = string
+}
+
+variable "subnet_ids" {
+  description = "List of subnet IDs for CodeBuild project"
+  type        = list(string)
+}
+
+# variable "security_group_ids" {
+#   description = "List of security group IDs for CodeBuild project (optional - will use created security group if not provided)"
+#   type        = list(string)
+#   default     = []
+# }

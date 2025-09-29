@@ -1,0 +1,7 @@
+# Stakater Reloader Values Template
+reloader:
+  watchGlobally: true
+  ignoreSecrets: false
+  ignoreConfigMaps: false
+  reloadStrategy: default
+  enableHA: false

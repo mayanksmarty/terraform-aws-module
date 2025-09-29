@@ -1,5 +1,6 @@
 version: 0.2
 env:
+  shell: bash
   variables:
     REPOSITORY_URI: "${repository_uri}"
     ENV: "${environment}"
@@ -11,6 +12,11 @@ env:
   secrets-manager:
     ACCESS_KEY_ID: terraform-user:ACCESS_KEY_ID
     SECRET_ACCESS_KEY: terraform-user:SECRET_ACCESS_KEY
+    APP_DATABASE__USER: ${environment}/xstrela-${application_name}-api:APP_DATABASE__USER
+    APP_DATABASE__PASSWORD: ${environment}/xstrela-${application_name}-api:APP_DATABASE__PASSWORD
+    APP_DATABASE__NAME: ${environment}/xstrela-${application_name}-api:APP_DATABASE__NAME
+    APP_DATABASE__PORT: ${environment}/xstrela-${application_name}-api:APP_DATABASE__PORT
+    APP_DATABASE__HOST: ${environment}/xstrela-${application_name}-api:APP_DATABASE__HOST
 phases:
   pre_build:
     commands:
@@ -21,8 +27,23 @@ phases:
       - aws --version
       - aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 282194132368.dkr.ecr.us-east-1.amazonaws.com
       - COMMIT_HASH=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c 1-7)
+      - echo "Installing Diesel CLI..."
+      - curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      - source ~/.cargo/env
+      - cargo --version
+      - nohup /usr/local/bin/dockerd --host=unix:///var/run/docker.sock --host=tcp://127.0.0.1:2375 --storage-driver=overlay2 &
+      - timeout 15 sh -c "until docker info; do echo .; sleep 1; done"
+      - echo "Checking if DB is reachable on $APP_DATABASE__HOST:$APP_DATABASE__PORT..."
+      - apt-get update
+      - apt-get install -y openssh-client postgresql-client libpq-dev
+      - cargo install diesel_cli --no-default-features --features postgres
+      - export DATABASE_URL="postgres://$APP_DATABASE__USER:$APP_DATABASE__PASSWORD@$APP_DATABASE__HOST:$APP_DATABASE__PORT/$APP_DATABASE__NAME"
+      - echo "DATABASE_URL is set for migrations"
+      - source ~/.cargo/env
+      - diesel --version
   build:
     commands:
+      - export DOCKER_BUILDKIT=1
       - echo Build started on `date`
       - echo Building the Docker image…
       - docker build -t $REPOSITORY_URI:$ENV-$APPLICATION-$COMMIT_HASH .
@@ -32,7 +53,7 @@ phases:
       - echo Pushing the Docker images...
       - docker push $REPOSITORY_URI:$ENV-$APPLICATION-$COMMIT_HASH
       - echo Writing image definitions file...
-      - printf '[{"name":"${deployment_name}","imageUri":"%s"}]' $REPOSITORY_URI:$ENV-$APPLICATION-$COMMIT_HASH > imagedefinitions.json
+      - printf '[{"name":"${deployment_name}-dp","imageUri":"%s"}]' $REPOSITORY_URI:$ENV-$APPLICATION-$COMMIT_HASH > imagedefinitions.json
       - echo Pushing the Docker completed on `date`
       - echo Deploying images...
       - echo kubernetes deployment.....
@@ -50,10 +71,10 @@ phases:
       # Check if deployment exists
       - echo "Checking if deployment exists..."
       - |
-        if kubectl get deployment ${deployment_name} -n ${namespace} >/dev/null 2>&1; then
+        if kubectl get deployment ${deployment_name}-dp -n ${namespace} >/dev/null 2>&1; then
           echo "Deployment exists. Updating image only..."
-          kubectl set image deployment/${deployment_name} ${application_name}=$IMAGE_URI -n ${namespace}
-          kubectl rollout status deployment/${deployment_name} -n ${namespace}
+          kubectl set image deployment/${deployment_name}-dp ${application_name}=$IMAGE_URI -n ${namespace}
+          kubectl rollout status deployment/${deployment_name}-dp -n ${namespace}
         else
           echo "Deployment does not exist. Creating new deployment..."
           # Substitute environment variables in deployment.yaml and apply
@@ -64,8 +85,13 @@ phases:
           # Apply Kubernetes resources using kubectl apply
           echo "Applying Kubernetes resources..."
           kubectl apply -f deployment-final.yaml
-          kubectl rollout status deployment/${deployment_name} -n ${namespace}
+          kubectl rollout status deployment/${deployment_name}-dp -n ${namespace}
         fi
       - echo "Deployment completed successfully!"
+      - echo "Running Diesel migrations..."
+      - export DATABASE_URL="postgres://$APP_DATABASE__USER:$APP_DATABASE__PASSWORD@$APP_DATABASE__HOST:$APP_DATABASE__PORT/$APP_DATABASE__NAME"
+      - echo "DATABASE_URL is set for migrations"
+      - diesel migration run --database-url="$DATABASE_URL"
+      - echo "Diesel migrations completed successfully!"
 artifacts:
   files: imagedefinitions.json

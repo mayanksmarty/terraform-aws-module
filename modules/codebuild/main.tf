@@ -1,3 +1,41 @@
+# Security group for CodeBuild projects
+resource "aws_security_group" "codebuild_sg" {
+  name_prefix = "${var.project_name}-codebuild-"
+  vpc_id      = var.vpc_id
+  description = "Security group for CodeBuild projects"
+
+  # Outbound rules for CodeBuild
+  egress {
+    description = "Database access"
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "HTTPS for ECR, EKS API, package downloads"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "HTTP for package downloads"
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name        = "${var.project_name}-codebuild-sg"
+    Environment = var.environment
+    Project     = var.project_name
+  }
+}
+
 resource "aws_codebuild_project" "CodeBuild_Project" {
     for_each = var.applications
     
@@ -37,6 +75,12 @@ resource "aws_codebuild_project" "CodeBuild_Project" {
             name  = "NAMESPACE"
             value = each.value.namespace
         }
+    }
+
+    vpc_config {
+        vpc_id = var.vpc_id
+        subnets = var.subnet_ids
+        security_group_ids = [aws_security_group.codebuild_sg.id]
     }
 
     source {
@@ -164,6 +208,22 @@ resource "aws_iam_role_policy" "codebuild_policy" {
                 Effect   = "Allow"
                 Resource = [
                     "arn:aws:secretsmanager:*:*:secret:*",
+                ]
+            },
+            {
+                Action   = [
+                    "ec2:CreateNetworkInterface",
+                    "ec2:DescribeDhcpOptions",
+                    "ec2:DescribeNetworkInterfaces",
+                    "ec2:DeleteNetworkInterface",
+                    "ec2:DescribeSubnets",
+                    "ec2:DescribeSecurityGroups",
+                    "ec2:DescribeVpcs",
+                    "ec2:CreateNetworkInterfacePermission",
+                ]
+                Effect   = "Allow"
+                Resource = [
+                    "*",
                 ]
             },
         ]
