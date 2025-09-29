@@ -55,7 +55,7 @@ resource "aws_codebuild_project" "CodeBuild_Project" {
     
     environment {
         compute_type                = "BUILD_GENERAL1_LARGE"
-        image                       = "aws/codebuild/amazonlinux2-x86_64-standard:4.0"
+        image                       = "aws/codebuild/standard:7.0"
         image_pull_credentials_type = "CODEBUILD"
         type                        = "LINUX_CONTAINER"
         
