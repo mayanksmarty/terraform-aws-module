@@ -38,20 +38,20 @@ variable "chart_version" {
   default     = "1.4.8"
 }
 
-variable "environment" {
-  description = "Environment name (e.g., dev, staging, prod)"
-  type        = string
-}
+# variable "environment" {
+#   description = "Environment name (e.g., dev, staging, prod)"
+#   type        = string
+# }
 
-variable "project_name" {
-  description = "Name of the project"
-  type        = string
-}
+# variable "project_name" {
+#   description = "Name of the project"
+#   type        = string
+# }
 
-variable "cluster_name" {
-  description = "Name of the EKS cluster"
-  type        = string
-}
+# variable "cluster_name" {
+#   description = "Name of the EKS cluster"
+#   type        = string
+# }
 
 variable "tags" {
   description = "A map of tags to assign to the resources"
