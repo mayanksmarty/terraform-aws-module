@@ -17,7 +17,7 @@ variable "helm_chart_repo" {
 variable "helm_chart_release_name" {
   description = "Name of the Helm chart"
   type        = string
-  default     = "secrets-reloader"
+  default     = "reloader"
 }
 
 variable "namespace" {
