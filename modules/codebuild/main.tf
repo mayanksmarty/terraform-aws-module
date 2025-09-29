@@ -87,15 +87,20 @@ resource "aws_codebuild_project" "CodeBuild_Project" {
     source {
         git_clone_depth = 0
         type           = "CODEPIPELINE"
-        buildspec      = templatefile("${path.module}/templates/buildspec.yml", {
-            repository_uri   = each.value.repository_uri
-            environment      = var.source_repo_branch
-            project_name     = var.project_name
-            application_name = each.key
-            cluster_name     = var.cluster_name
-            deployment_name  = each.value.deployment_name
-            namespace        = each.value.namespace
-        })
+        buildspec      = templatefile(
+            each.value.deployment_name == "xstrela-logging-api" ? 
+                "${path.module}/templates/buildspec-logging.yml" : 
+                "${path.module}/templates/buildspec.yml", 
+            {
+                repository_uri   = each.value.repository_uri
+                environment      = var.source_repo_branch
+                project_name     = var.project_name
+                application_name = each.key
+                cluster_name     = var.cluster_name
+                deployment_name  = each.value.deployment_name
+                namespace        = each.value.namespace
+            }
+        )
     }
 }
 
