@@ -9,6 +9,5 @@ resource "helm_release" "secrets_reloader" {
   namespace        = var.namespace
   create_namespace = var.create_namespace
   version          = var.chart_version
-
-  values = [templatefile("${path.module}/values.yaml", null)]
+  values = [templatefile("${path.module}/values.yaml", {})]
 }
