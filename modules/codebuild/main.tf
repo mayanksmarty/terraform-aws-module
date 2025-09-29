@@ -58,6 +58,7 @@ resource "aws_codebuild_project" "CodeBuild_Project" {
         image                       = "aws/codebuild/standard:7.0"
         image_pull_credentials_type = "CODEBUILD"
         type                        = "LINUX_CONTAINER"
+        privileged_mode           = true
         
         environment_variable {
             name  = "REPOSITORY_URI"
