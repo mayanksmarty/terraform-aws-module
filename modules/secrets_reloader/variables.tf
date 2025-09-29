@@ -35,7 +35,7 @@ variable "create_namespace" {
 variable "chart_version" {
   description = "Version of the reloader Helm chart"
   type        = string
-  default     = "1.4.8"
+  default     = "2.2.3"
 }
 
 # variable "environment" {
