@@ -27,3 +27,14 @@ resource "helm_release" "nginx-ingress-controller" {
   })]
 
 }
+
+data "kubernetes_service" "ingress-nginx" {
+  metadata {
+    name = "ingress-nginx-controller"
+    namespace = helm_release.nginx-ingress-controller.metadata[0].namespace
+  }
+}
+
+output "load-balancer-hostname" {
+  value = data.kubernetes_service.ingress-nginx.status[0].load_balancer[0].ingress[0].hostname
+}
