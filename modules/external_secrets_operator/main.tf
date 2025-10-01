@@ -49,7 +49,7 @@ data "aws_iam_policy_document" "eso_assume_role" {
     condition {
       test     = "StringEquals"
       variable = "${replace(var.cluster_oidc_issuer_url, "https://", "")}:sub"
-      values   = ["system:serviceaccount:${kubernetes_namespace.eso.metadata[0].name}:external-secrets"]
+      values   = ["system:serviceaccount:${var.namespace}:external-secrets"]
     }
   }
 }
