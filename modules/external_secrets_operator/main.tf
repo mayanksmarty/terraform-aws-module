@@ -77,7 +77,7 @@ resource "aws_iam_role_policy_attachment" "eso_secrets_manager" {
 resource "kubernetes_service_account" "external_secrets_operator" {
   metadata {
     name      = "external-secrets"
-    namespace = kubernetes_namespace.eso.metadata[0].name
+    namespace = var.namespace
     annotations = {
       "eks.amazonaws.com/role-arn" = aws_iam_role.eso.arn
     }
@@ -105,7 +105,7 @@ resource "kubectl_manifest" "cluster_secret_store" {
             jwt = {
               serviceAccountRef = {
                 name      = kubernetes_service_account.external_secrets_operator.metadata[0].name
-                namespace = kubernetes_namespace.eso.metadata[0].name
+                namespace = var.namespace
               }
             }
           }
