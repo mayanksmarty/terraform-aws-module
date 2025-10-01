@@ -33,7 +33,8 @@ resource "helm_release" "external_secrets" {
   ]
 
   depends_on = [
-    kubernetes_service_account.external_secrets_operator
+    kubernetes_service_account.external_secrets_operator,
+    kubernetes_namespace.eso
   ]
 }
 
