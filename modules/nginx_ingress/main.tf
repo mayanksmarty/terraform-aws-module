@@ -31,10 +31,10 @@ resource "helm_release" "nginx-ingress-controller" {
 data "kubernetes_service" "ingress-nginx" {
   metadata {
     name = "ingress-nginx-controller"
-    namespace = helm_release.nginx-ingress-controller.metadata[0].namespace
+    namespace = helm_release.nginx-ingress-controller.metadata.namespace
   }
 }
 
 output "load-balancer-hostname" {
-  value = data.kubernetes_service.ingress-nginx.status[0].load_balancer[0].ingress[0].hostname
+  value = try(data.kubernetes_service.ingress-nginx.status[0].load_balancer[0].ingress[0].hostname, "")
 }
