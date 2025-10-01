@@ -1,8 +1,7 @@
 controller:
   service:
-    targetPorts:
-      http: http
-      https: http
+    httpsPort:
+      targetPort: 80
     external:
       enabled: true
     annotations:
