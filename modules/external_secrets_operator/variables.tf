@@ -40,3 +40,15 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "namespace" {
+  description = "Kubernetes namespace to deploy external-dns"
+  type        = string
+  default     = "external-secrets"
+}
+
+variable "create_namespace" {
+  description = "Create the namespace if it doesn't exist"
+  type        = bool
+  default     = true
+}

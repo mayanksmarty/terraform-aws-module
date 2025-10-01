@@ -3,23 +3,24 @@
 ################################################################################
 
 # Create namespace for ESO
-resource "kubernetes_namespace" "eso" {
-  metadata {
-    name = "external-secrets"
-    labels = {
-      name        = "external-secrets"
-      project     = var.project_name
-    }
-  }
-}
+# resource "kubernetes_namespace" "eso" {
+#   metadata {
+#     name = "external-secrets"
+#     labels = {
+#       name        = "external-secrets"
+#       project     = var.project_name
+#     }
+#   }
+# }
 
 # Install External Secrets Operator using Helm
 resource "helm_release" "external_secrets" {
   name       = "external-secrets"
   repository = "https://charts.external-secrets.io"
   chart      = "external-secrets"
-  namespace  = kubernetes_namespace.eso.metadata[0].name
+  namespace  = var.namespace
   version    = var.eso_chart_version
+  create_namespace = var.create_namespace
 
   values = [
     yamlencode({
