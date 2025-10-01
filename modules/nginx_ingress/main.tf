@@ -35,6 +35,6 @@ data "kubernetes_service" "ingress-nginx" {
   }
 }
 
-output "load-balancer-hostname" {
-  value = try(data.kubernetes_service.ingress-nginx.status[0].load_balancer[0].ingress[0].hostname, "")
+output "load_balancer_hostname" {
+  value = try(data.kubernetes_service.ingress-nginx.status.load_balancer.ingress.hostname, "")
 }
