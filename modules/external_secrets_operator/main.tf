@@ -206,3 +206,4 @@ resource "kubectl_manifest" "cluster_secret_store" {
     helm_release.external_secrets
   ]
 }
+
