@@ -4,6 +4,11 @@ resource "aws_security_group" "codebuild_sg" {
   vpc_id      = var.vpc_id
   description = "Security group for CodeBuild projects"
 
+  # Ensure security group is deleted after CodeBuild projects
+  lifecycle {
+    create_before_destroy = true
+  }
+
   # Outbound rules for CodeBuild
   egress {
     description = "Database access"
@@ -41,6 +46,9 @@ resource "aws_codebuild_project" "CodeBuild_Project" {
     
     name = "${var.project_name}-${each.key}-code-build"
     service_role = aws_iam_role.codebuildrole[each.key].arn
+    
+    # Ensure CodeBuild projects are destroyed before security group
+    depends_on = [aws_security_group.codebuild_sg]
 
     artifacts {
         name                   = "${var.project_name}-${each.key}"
