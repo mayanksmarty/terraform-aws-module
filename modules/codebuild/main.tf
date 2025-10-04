@@ -88,7 +88,7 @@ resource "aws_codebuild_project" "CodeBuild_Project" {
 
     vpc_config {
         vpc_id = var.vpc_id
-        subnets = var.subnet_ids
+        subnets = [var.subnet_ids[0]]
         security_group_ids = [aws_security_group.codebuild_sg.id]
     }
 
