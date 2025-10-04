@@ -52,3 +52,13 @@ variable "create_namespace" {
   type        = bool
   default     = true
 }
+
+variable cluster_name {
+  description = "EKS cluster name"
+  type        = string
+}
+
+variable aws_region {
+  description = "AWS region"
+  type        = string
+}

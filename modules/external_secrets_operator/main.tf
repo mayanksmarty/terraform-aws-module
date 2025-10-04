@@ -2,25 +2,86 @@
 # External Secrets Operator Module
 ################################################################################
 
+resource "null_resource" "configure_kubectl" {
+  triggers = {
+    cluster_endpoint = var.cluster_name  # or however you reference your EKS cluster
+  }
+
+  provisioner "local-exec" {
+    command = <<-EOF
+      #!/bin/bash
+      set -e
+      
+      echo "Configuring kubectl for EKS cluster..."
+      CLUSTER_NAME="${var.cluster_name}"
+      
+      echo "Cluster name: $CLUSTER_NAME"
+      
+      # Update kubeconfig
+      aws eks update-kubeconfig --name "$CLUSTER_NAME" --region "${var.aws_region}" --profile deployment
+      
+      # Verify connection
+      kubectl cluster-info
+      kubectl get nodes
+      
+      echo "kubectl configured successfully"
+    EOF
+    
+    interpreter = ["/bin/bash", "-c"]
+  }
+
+  depends_on = [
+    # Add your EKS cluster resource here
+    # For example: module.eks.cluster_id or aws_eks_cluster.main
+  ]
+}
+
 # Create namespace for ESO
 resource "kubernetes_namespace" "eso" {
   metadata {
     name = "external-secrets"
     labels = {
-      name        = "external-secrets"
+      name    = "external-secrets"
+      project = var.project_name
+    }
+  }
+  
+  depends_on = [
+    null_resource.configure_kubectl  # Ensure kubectl is configured first
+  ]
+}
+
+# Kubernetes service account for ESO
+resource "kubernetes_service_account" "external_secrets_operator" {
+  metadata {
+    name      = "external-secrets"
+    namespace = kubernetes_namespace.eso.metadata[0].name
+    annotations = {
+      "eks.amazonaws.com/role-arn" = aws_iam_role.eso.arn
+    }
+    labels = {
+      environment = var.environment
       project     = var.project_name
     }
   }
+  
+  depends_on = [
+    null_resource.configure_kubectl
+  ]
 }
 
 # Install External Secrets Operator using Helm
 resource "helm_release" "external_secrets" {
-  name       = "external-secrets"
-  repository = "https://charts.external-secrets.io"
-  chart      = "external-secrets"
-  namespace  = var.namespace
-  version    = var.eso_chart_version
-  create_namespace = var.create_namespace
+  name             = "external-secrets"
+  repository       = "https://charts.external-secrets.io"
+  chart            = "external-secrets"
+  namespace        = kubernetes_namespace.eso.metadata[0].name
+  version          = var.eso_chart_version
+  create_namespace = false  # Already created above
+  
+  cleanup_on_fail = true
+  force_update    = true
+  timeout         = 600
 
   values = [
     yamlencode({
@@ -29,13 +90,53 @@ resource "helm_release" "external_secrets" {
         create = false
         name   = kubernetes_service_account.external_secrets_operator.metadata[0].name
       }
+      webhook = {
+        failurePolicy  = "Ignore"
+        timeoutSeconds = 10
+      }
     })
   ]
 
   depends_on = [
     kubernetes_service_account.external_secrets_operator,
-    kubernetes_namespace.eso
+    kubernetes_namespace.eso,
+    null_resource.configure_kubectl
   ]
+}
+
+# Cleanup resources before destroying
+resource "null_resource" "cleanup_eso_resources" {
+  triggers = {
+    helm_release_id = helm_release.external_secrets.id
+  }
+
+  provisioner "local-exec" {
+    when    = destroy
+    command = <<-EOF
+      #!/bin/bash
+      set +e  # Don't fail on errors
+      
+      echo "Cleaning up External Secrets resources..."
+      
+      # Check if kubectl is available and configured
+      if command -v kubectl &> /dev/null && kubectl cluster-info &> /dev/null; then
+        echo "kubectl is available, proceeding with cleanup..."
+        
+        kubectl delete externalsecrets --all --all-namespaces --ignore-not-found=true --timeout=60s || true
+        kubectl delete secretstores --all --all-namespaces --ignore-not-found=true --timeout=60s || true
+        kubectl delete clustersecretstores --all --ignore-not-found=true --timeout=60s || true
+        
+        echo "Cleanup completed"
+      else
+        echo "kubectl not available or not configured, skipping cleanup"
+      fi
+      
+      exit 0  # Always exit successfully
+    EOF
+    
+    interpreter = ["/bin/bash", "-c"]
+    on_failure  = continue
+  }
 }
 
 # IAM assume role policy for ESO
@@ -74,20 +175,6 @@ resource "aws_iam_role_policy_attachment" "eso_secrets_manager" {
   policy_arn = "arn:aws:iam::aws:policy/SecretsManagerReadWrite"
 }
 
-# Kubernetes service account for ESO
-resource "kubernetes_service_account" "external_secrets_operator" {
-  metadata {
-    name      = "external-secrets"
-    namespace = var.namespace
-    annotations = {
-      "eks.amazonaws.com/role-arn" = aws_iam_role.eso.arn
-    }
-    labels = {
-      environment = var.environment
-      project     = var.project_name
-    }
-  }
-}
 
 # ClusterSecretStore for AWS Secrets Manager (accessible from all namespaces)
 resource "kubectl_manifest" "cluster_secret_store" {
