@@ -2,40 +2,6 @@
 # External Secrets Operator Module
 ################################################################################
 
-resource "null_resource" "configure_kubectl" {
-  triggers = {
-    cluster_endpoint = var.cluster_name  # or however you reference your EKS cluster
-  }
-
-  provisioner "local-exec" {
-    command = <<-EOF
-      #!/bin/bash
-      set -e
-      
-      echo "Configuring kubectl for EKS cluster..."
-      CLUSTER_NAME="${var.cluster_name}"
-      
-      echo "Cluster name: $CLUSTER_NAME"
-      
-      # Update kubeconfig
-      aws eks update-kubeconfig --name "$CLUSTER_NAME" --region "${var.aws_region}" --profile deployment
-      
-      # Verify connection
-      kubectl cluster-info
-      kubectl get nodes
-      
-      echo "kubectl configured successfully"
-    EOF
-    
-    interpreter = ["/bin/bash", "-c"]
-  }
-
-  depends_on = [
-    # Add your EKS cluster resource here
-    # For example: module.eks.cluster_id or aws_eks_cluster.main
-  ]
-}
-
 # Create namespace for ESO
 resource "kubernetes_namespace" "eso" {
   metadata {
@@ -47,7 +13,7 @@ resource "kubernetes_namespace" "eso" {
   }
   
   depends_on = [
-    null_resource.configure_kubectl  # Ensure kubectl is configured first
+    # EKS cluster should be available before creating namespace
   ]
 }
 
@@ -66,7 +32,7 @@ resource "kubernetes_service_account" "external_secrets_operator" {
   }
   
   depends_on = [
-    null_resource.configure_kubectl
+    kubernetes_namespace.eso
   ]
 }
 
@@ -99,8 +65,7 @@ resource "helm_release" "external_secrets" {
 
   depends_on = [
     kubernetes_service_account.external_secrets_operator,
-    kubernetes_namespace.eso,
-    null_resource.configure_kubectl
+    kubernetes_namespace.eso
   ]
 }
 
@@ -118,17 +83,39 @@ resource "null_resource" "cleanup_eso_resources" {
       
       echo "Cleaning up External Secrets resources..."
       
-      # Check if kubectl is available and configured
-      if command -v kubectl &> /dev/null && kubectl cluster-info &> /dev/null; then
-        echo "kubectl is available, proceeding with cleanup..."
+      # Check if kubectl is available
+      if command -v kubectl &> /dev/null; then
+        echo "kubectl found, attempting to configure..."
         
-        kubectl delete externalsecrets --all --all-namespaces --ignore-not-found=true --timeout=60s || true
-        kubectl delete secretstores --all --all-namespaces --ignore-not-found=true --timeout=60s || true
-        kubectl delete clustersecretstores --all --ignore-not-found=true --timeout=60s || true
-        
-        echo "Cleanup completed"
+        # Try to configure kubectl if AWS CLI is available
+        if command -v aws &> /dev/null; then
+          echo "Configuring kubectl for EKS cluster..."
+          
+          # Try with profile first, then without
+          if aws eks update-kubeconfig --name "${var.cluster_name}" --region "${var.aws_region}" --profile deployment 2>/dev/null || \
+             aws eks update-kubeconfig --name "${var.cluster_name}" --region "${var.aws_region}" 2>/dev/null; then
+            echo "kubectl configured successfully"
+            
+            # Test connection
+            if kubectl cluster-info &> /dev/null; then
+              echo "kubectl connection verified, proceeding with cleanup..."
+              
+              kubectl delete externalsecrets --all --all-namespaces --ignore-not-found=true --timeout=60s || true
+              kubectl delete secretstores --all --all-namespaces --ignore-not-found=true --timeout=60s || true
+              kubectl delete clustersecretstores --all --ignore-not-found=true --timeout=60s || true
+              
+              echo "Cleanup completed"
+            else
+              echo "kubectl configured but cannot connect to cluster, skipping cleanup"
+            fi
+          else
+            echo "Failed to configure kubectl, skipping cleanup"
+          fi
+        else
+          echo "AWS CLI not available, cannot configure kubectl, skipping cleanup"
+        fi
       else
-        echo "kubectl not available or not configured, skipping cleanup"
+        echo "kubectl not available, skipping cleanup"
       fi
       
       exit 0  # Always exit successfully
