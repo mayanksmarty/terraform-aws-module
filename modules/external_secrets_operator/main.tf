@@ -73,6 +73,8 @@ resource "helm_release" "external_secrets" {
 resource "null_resource" "cleanup_eso_resources" {
   triggers = {
     helm_release_id = helm_release.external_secrets.id
+    cluster_name    = var.cluster_name
+    aws_region      = var.aws_region
   }
 
   provisioner "local-exec" {
@@ -92,8 +94,8 @@ resource "null_resource" "cleanup_eso_resources" {
           echo "Configuring kubectl for EKS cluster..."
           
           # Try with profile first, then without
-          if aws eks update-kubeconfig --name "${var.cluster_name}" --region "${var.aws_region}" --profile deployment 2>/dev/null || \
-             aws eks update-kubeconfig --name "${var.cluster_name}" --region "${var.aws_region}" 2>/dev/null; then
+          if aws eks update-kubeconfig --name "${self.triggers.cluster_name}" --region "${self.triggers.aws_region}" --profile deployment 2>/dev/null || \
+             aws eks update-kubeconfig --name "${self.triggers.cluster_name}" --region "${self.triggers.aws_region}" 2>/dev/null; then
             echo "kubectl configured successfully"
             
             # Test connection
