@@ -42,7 +42,7 @@ resource random_password "db_password" {
   for_each = var.rds_instances
   length   = 16
   special  = true
-  override_special = "!#$%&*()-_=+[]{}<>:?" # Only allowed special characters for RDS
+  override_special = "!#$*()-_=+:" # URL-safe special characters for RDS
 }
 
 resource "aws_db_instance" "rds_postgres" {
