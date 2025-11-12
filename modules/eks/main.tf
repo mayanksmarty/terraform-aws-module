@@ -159,7 +159,7 @@ resource "aws_eks_addon" "this" {
   preserve                    = try(each.value.preserve, true)
   resolve_conflicts_on_create = try(each.value.resolve_conflicts, "OVERWRITE")
   resolve_conflicts_on_update = try(each.value.resolve_conflicts, "OVERWRITE")
-  service_account_role_arn    = contains(keys(var.eks_addons), "aws-ebs-csi-driver") && each.key == "aws-ebs-csi-driver" ? try(aws_iam_role.ebs_csi.arn, null) : null
+  service_account_role_arn    = each.key == "aws-ebs-csi-driver" ? try(aws_iam_role.ebs_csi.arn, null) : each.key == "amazon-cloudwatch-observability" ? try(aws_iam_role.cloudwatch_observability.arn, null) : null
 
   timeouts {
     create = try(each.value.timeouts.create, var.eks_addons_timeouts.create, null)

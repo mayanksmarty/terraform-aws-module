@@ -237,6 +237,9 @@ variable "eks_addons" {
     kube-proxy = {
       most_recent = true
     }
+    amazon-cloudwatch-observability = {
+      most_recent = true
+    }
   }
 }
 

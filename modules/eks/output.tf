@@ -108,3 +108,17 @@ output "access_policy_associations" {
   description = "Map of eks cluster access policy associations created and their attributes"
   value       = aws_eks_access_policy_association.this
 }
+
+################################################################################
+# IAM Role Outputs
+################################################################################
+
+output "ebs_csi_role_arn" {
+  description = "ARN of the EBS CSI driver IAM role"
+  value       = try(aws_iam_role.ebs_csi.arn, null)
+}
+
+output "cloudwatch_observability_role_arn" {
+  description = "ARN of the CloudWatch Observability IAM role"
+  value       = try(aws_iam_role.cloudwatch_observability.arn, null)
+}
