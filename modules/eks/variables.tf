@@ -243,6 +243,7 @@ variable "eks_addons" {
   }
 }
 
+
 variable "eks_addons_timeouts" {
   description = "Create, update, and delete timeout configurations for the EKS add-ons"
   type        = map(string)
