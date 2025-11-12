@@ -155,7 +155,21 @@ resource "aws_eks_addon" "this" {
   addon_name   = try(each.value.name, each.key)
 
   addon_version               = try(each.value.addon_version, data.aws_eks_addon_version.this[each.key].version)
-  configuration_values        = try(each.value.configuration_values, null)
+  configuration_values = each.key == "amazon-cloudwatch-observability" ? jsonencode({
+    containerLogs = {
+      enabled = true
+      fluentBit = {
+        config = {
+          service = file("${path.module}/configs/fluent-bit.conf")
+          customParsers = file("${path.module}/configs/parsers.conf")
+          extraFiles = {
+            "application-log.conf" = file("${path.module}/configs/application-log.conf")
+          }
+        }
+      }
+    }
+  }) : try(each.value.configuration_values, null)
+  
   preserve                    = try(each.value.preserve, true)
   resolve_conflicts_on_create = try(each.value.resolve_conflicts, "OVERWRITE")
   resolve_conflicts_on_update = try(each.value.resolve_conflicts, "OVERWRITE")
