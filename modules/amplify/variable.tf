@@ -116,7 +116,7 @@ variable "environment_variables" {
     "_CUSTOM_IMAGE" = "amplify:al2023"
     "NODE_OPTIONS" = "--max-old-space-size=16384"
     # "_LIVE_UPDATES" = "[{\"pkg\":\"node\",\"type\":\"nvm\",\"version\":\"20.0.0\"}]"
-    "_LIVE_UPDATES" = "[{\"pkg\":\"node\",\"type\":\"nvm\",\"version\":\"20.0.0\"}]"
+    "_LIVE_UPDATES" = "[{\"pkg\":\"node\",\"type\":\"nvm\",\"version\":\"20.19.0\"}]"
   }
 }
 
