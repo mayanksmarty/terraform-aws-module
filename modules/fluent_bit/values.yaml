@@ -10,16 +10,6 @@ podSecurityContext:
 hostNetwork: true
 dnsPolicy: ClusterFirstWithHostNet
 
-env:
-  - name: READ_FROM_HEAD
-    value: "Off"
-  - name: READ_FROM_TAIL
-    value: "On"
-  - name: HOST_NAME
-    valueFrom:
-      fieldRef:
-        fieldPath: spec.nodeName
-
 volumeMounts:
   - name: varlog
     mountPath: /var/log
@@ -237,7 +227,7 @@ config:
         Match               host.*
         region              ${aws_region}
         log_group_name      /aws/containerinsights/${cluster_name}/host
-        log_stream_prefix   ${HOST_NAME}.
+        log_stream_prefix   ${HOST_NAME}-
         auto_create_group   true
         extra_user_agent    container-insights
         log_retention_days ${log_retention_days}
