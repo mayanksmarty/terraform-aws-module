@@ -13,7 +13,7 @@ variable "helm_chart_release_name" {
 variable "namespace" {
   description = "Kubernetes namespace to deploy fluent-bit"
   type        = string
-  default     = "amazon-cloudwatch"
+  default     = "fluent-bit"
 }
 
 variable "log_retention_days" {
