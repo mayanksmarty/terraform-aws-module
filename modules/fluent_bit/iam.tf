@@ -4,12 +4,12 @@ data "aws_iam_policy_document" "fluent-bit_irsa" {
 
     principals {
       type        = "Federated"
-      identifiers = [aws_iam_openid_connect_provider.oidc_provider[0].arn]
+      identifiers = [var.cluster_identity_oidc_issuer_arn]
     }
 
     condition {
       test     = "StringEquals"
-      variable = "${try(replace(aws_eks_cluster.this[0].identity[0].oidc[0].issuer, "https://", ""),null)}:sub"
+      variable = "${try(replace(var.cluster_identity_oidc_issuer, "https://", ""),null)}:sub"
 
       values = [
         "system:serviceaccount:amazon-cloudwatch:fluent-bit"
@@ -23,11 +23,11 @@ data "aws_iam_policy_document" "fluent-bit_irsa" {
 # IAM role for CloudWatch Observability
 resource "aws_iam_role" "fluent-bit" {
   name               = "fluent-bit-${var.cluster_name}"
-  assume_role_policy = data.aws_iam_policy_document.cloudwatch_observability_irsa.json
+  assume_role_policy = data.aws_iam_policy_document.fluent-bit_irsa.json
 }
 
 # Attach the AWS managed CloudWatch Agent Server Policy
 resource "aws_iam_role_policy_attachment" "fluent-bit_policy" {
   policy_arn = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy"
-  role       = aws_iam_role.cloudwatch_observability.name
+  role       = aws_iam_role.fluent-bit.name
 }
