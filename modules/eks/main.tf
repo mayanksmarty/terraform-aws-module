@@ -157,7 +157,7 @@ resource "aws_eks_addon" "this" {
   addon_version               = try(each.value.addon_version, data.aws_eks_addon_version.this[each.key].version)
   configuration_values = each.key == "amazon-cloudwatch-observability" ? jsonencode({
     containerLogs = {
-      enabled = true
+      enabled = false
       fluentBit = {
         config = {
           service = file("${path.module}/configs/fluent-bit.conf")
