@@ -218,6 +218,7 @@ config:
         region              ${aws_region}
         log_group_name      /aws/containerinsights/${cluster_name}/dataplane
         auto_create_group   true
+        log_stream_prefix   dataplane-
         extra_user_agent    container-insights
         log_retention_days  ${log_retention_days}
 
@@ -227,6 +228,7 @@ config:
         region              ${aws_region}
         log_group_name      /aws/containerinsights/${cluster_name}/host
         auto_create_group   true
+        log_stream_prefix   host-
         extra_user_agent    container-insights
         log_retention_days ${log_retention_days}
 
