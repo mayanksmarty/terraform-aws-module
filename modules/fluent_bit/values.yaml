@@ -11,10 +11,6 @@ hostNetwork: true
 dnsPolicy: ClusterFirstWithHostNet
 
 env:
-  - name: AWS_REGION
-    value: "${aws_region}"
-  - name: CLUSTER_NAME
-    value:  "${cluster_name}"
   - name: READ_FROM_HEAD
     value: "Off"
   - name: READ_FROM_TAIL
@@ -218,8 +214,8 @@ config:
     [OUTPUT]
         Name                cloudwatch_logs
         Match               application.*
-        region              ${AWS_REGION}
-        log_group_name      /aws/containerinsights/${CLUSTER_NAME}/application
+        region              ${aws_region}
+        log_group_name      /aws/containerinsights/${cluster_name}/application
         log_stream_template $kubernetes['pod_name']-$kubernetes['container_name']
         auto_create_group   true
         extra_user_agent    container-insights
@@ -229,8 +225,8 @@ config:
     [OUTPUT]
         Name                cloudwatch_logs
         Match               dataplane.*
-        region              ${AWS_REGION}
-        log_group_name      /aws/containerinsights/${CLUSTER_NAME}/dataplane
+        region              ${aws_region}
+        log_group_name      /aws/containerinsights/${cluster_name}/dataplane
         log_stream_prefix   ${HOST_NAME}-
         auto_create_group   true
         extra_user_agent    container-insights
@@ -239,8 +235,8 @@ config:
     [OUTPUT]
         Name                cloudwatch_logs
         Match               host.*
-        region              ${AWS_REGION}
-        log_group_name      /aws/containerinsights/${CLUSTER_NAME}/host
+        region              ${aws_region}
+        log_group_name      /aws/containerinsights/${cluster_name}/host
         log_stream_prefix   ${HOST_NAME}.
         auto_create_group   true
         extra_user_agent    container-insights
