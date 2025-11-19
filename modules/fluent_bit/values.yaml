@@ -217,7 +217,6 @@ config:
         Match               dataplane.*
         region              ${aws_region}
         log_group_name      /aws/containerinsights/${cluster_name}/dataplane
-        log_stream_prefix   ${HOST_NAME}-
         auto_create_group   true
         extra_user_agent    container-insights
         log_retention_days  ${log_retention_days}
@@ -227,7 +226,6 @@ config:
         Match               host.*
         region              ${aws_region}
         log_group_name      /aws/containerinsights/${cluster_name}/host
-        log_stream_prefix   ${HOST_NAME}-
         auto_create_group   true
         extra_user_agent    container-insights
         log_retention_days ${log_retention_days}
