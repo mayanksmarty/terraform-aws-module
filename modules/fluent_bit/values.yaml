@@ -206,6 +206,7 @@ config:
         Match               application.*
         region              ${aws_region}
         log_group_name      /aws/containerinsights/${cluster_name}/application
+        log_stream_name     $kubernetes['pod_name']-$kubernetes['container_name']
         log_stream_template $kubernetes['pod_name']-$kubernetes['container_name']
         auto_create_group   true
         extra_user_agent    container-insights
