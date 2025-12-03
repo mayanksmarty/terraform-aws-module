@@ -43,9 +43,9 @@ resource "aws_secretsmanager_secret_version" "service_credentials" {
     } : {},
     
     # Bucket configuration (only if provided)
-    each.value.bucket_config != null ? {
-      AWS_BUCKET_NAME = each.value.bucket_config.bucket_name
-      APP_AWS__BUCKET = each.value.bucket_config.bucket_name
+    each.value.bucket_name != null ? {
+      AWS_BUCKET_NAME = each.value.bucket_name
+      APP_AWS__BUCKET = each.value.bucket_name
     } : {},
 
     # Additional environment variables (only if provided)
