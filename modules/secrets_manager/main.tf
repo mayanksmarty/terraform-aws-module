@@ -42,6 +42,12 @@ resource "aws_secretsmanager_secret_version" "service_credentials" {
       APP_KAFKA__BROKER_URL = split(",", each.value.kafka_config.broker_url)[0]
     } : {},
     
+    # Bucket configuration (only if provided)
+    each.value.bucket_config != null ? {
+      AWS_BUCKET_NAME = each.value.bucket_config.bucket_name
+      APP_AWS__BUCKET = each.value.bucket_config.bucket_name
+    } : {},
+
     # Additional environment variables (only if provided)
     each.value.additional_env_vars != null ? each.value.additional_env_vars : {}
   ))

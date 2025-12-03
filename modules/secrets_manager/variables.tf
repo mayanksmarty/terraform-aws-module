@@ -25,6 +25,9 @@ variable "services" {
     kafka_config = optional(object({
       broker_url = string
     }))
+    bucket_config = optional(object({
+      bucket_name = string
+    }))
     additional_env_vars = optional(map(string))
   }))
   default = {}
